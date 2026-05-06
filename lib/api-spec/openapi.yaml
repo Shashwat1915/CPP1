@@ -1,0 +1,206 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Car Price Prediction API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: predict
+    description: Car price prediction
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /predict:
+    post:
+      operationId: predictPrice
+      tags: [predict]
+      summary: Predict car price
+      description: Returns a predicted price for a car given its features
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictPriceRequest"
+      responses:
+        "200":
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CarPriceEstimate"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /model-stats:
+    get:
+      operationId: getModelStats
+      tags: [predict]
+      summary: Get model statistics
+      description: Returns information about the prediction model's accuracy and configuration
+      responses:
+        "200":
+          description: Model stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    PredictPriceRequest:
+      type: object
+      properties:
+        year:
+          type: integer
+          description: Year of manufacture (1991–2025)
+        manufacturer:
+          type: string
+          description: Car manufacturer (ford, chevrolet, toyota, honda, nissan, dodge, jeep, ram, gmc, bmw, or other)
+        condition:
+          type: string
+          description: Condition of the car (new, like new, excellent, good, fair, salvage)
+        fuel:
+          type: string
+          description: Fuel type (gas, diesel, electric, hybrid, other)
+        odometer:
+          type: number
+          description: Odometer reading in miles
+        title_status:
+          type: string
+          description: Title status (clean, rebuilt, salvage, parts only, lien, missing)
+        transmission:
+          type: string
+          description: Transmission type (automatic, manual, other)
+        drive:
+          type: string
+          description: Drive type (fwd, rwd, 4wd)
+        type:
+          type: string
+          description: Vehicle type (sedan, SUV, pickup, truck, coupe, hatchback, wagon, van, convertible, mini-van, offroad, bus, other)
+        paint_color:
+          type: string
+          description: Paint color (white, black, silver, blue, red, grey, green, brown, yellow, orange, purple, custom)
+      required:
+        - year
+        - manufacturer
+        - condition
+        - fuel
+        - odometer
+        - title_status
+        - transmission
+        - drive
+        - type
+        - paint_color
+
+    CarPriceEstimate:
+      type: object
+      properties:
+        predicted_price:
+          type: number
+          description: The predicted price in USD
+        price_low:
+          type: number
+          description: Lower bound of the price range
+        price_high:
+          type: number
+          description: Upper bound of the price range
+        confidence:
+          type: string
+          description: Confidence level (high, medium, low)
+        breakdown:
+          $ref: "#/components/schemas/PriceBreakdown"
+      required:
+        - predicted_price
+        - price_low
+        - price_high
+        - confidence
+        - breakdown
+
+    PriceBreakdown:
+      type: object
+      properties:
+        base_price:
+          type: number
+        age_adjustment:
+          type: number
+        mileage_adjustment:
+          type: number
+        condition_adjustment:
+          type: number
+        brand_adjustment:
+          type: number
+        features_adjustment:
+          type: number
+      required:
+        - base_price
+        - age_adjustment
+        - mileage_adjustment
+        - condition_adjustment
+        - brand_adjustment
+        - features_adjustment
+
+    ModelStats:
+      type: object
+      properties:
+        model_name:
+          type: string
+        r2_score:
+          type: number
+        rmse:
+          type: number
+        mae:
+          type: number
+        training_samples:
+          type: integer
+        features_used:
+          type: array
+          items:
+            type: string
+        best_performing_model:
+          type: string
+      required:
+        - model_name
+        - r2_score
+        - rmse
+        - mae
+        - training_samples
+        - features_used
+        - best_performing_model
